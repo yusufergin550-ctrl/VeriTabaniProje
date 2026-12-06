@@ -38,4 +38,35 @@ BEGIN
     END IF;
 END$$
 
+DROP TRIGGER IF EXISTS trg_konaklama_checkin$$
+DROP TRIGGER IF EXISTS trg_konaklama_checkout$$
+
+CREATE TRIGGER trg_konaklama_checkin
+AFTER INSERT ON konaklamalar
+FOR EACH ROW
+BEGIN
+    UPDATE odalar
+    SET durum = 'DOLU'
+    WHERE id = (
+        SELECT oda_id
+        FROM rezervasyonlar
+        WHERE id = NEW.rezervasyon_id
+    );
+END$$
+
+CREATE TRIGGER trg_konaklama_checkout
+AFTER UPDATE ON konaklamalar
+FOR EACH ROW
+BEGIN
+    IF OLD.gercek_cikis IS NULL AND NEW.gercek_cikis IS NOT NULL THEN
+        UPDATE odalar
+        SET durum = 'TEMIZLIKTE'
+        WHERE id = (
+            SELECT oda_id
+            FROM rezervasyonlar
+            WHERE id = NEW.rezervasyon_id
+        );
+    END IF;
+END$$
+
 DELIMITER ;

@@ -31,6 +31,9 @@ public class Rezervasyon {
 
     private String durum = "BEKLEMEDE";
 
+@Column(name = "indirim_orani", nullable = false)
+private java.math.BigDecimal indirimOrani = java.math.BigDecimal.ZERO;
+
     @Column(name = "olusturma_tarihi", insertable = false, updatable = false)
     private LocalDateTime olusturmaTarihi;
 
@@ -92,4 +95,11 @@ public class Rezervasyon {
     public LocalDateTime getOlusturmaTarihi() {
         return olusturmaTarihi;
     }
+public java.math.BigDecimal getIndirimOrani() {
+    return indirimOrani;
+}
+
+public void setIndirimOrani(java.math.BigDecimal indirimOrani) {
+    this.indirimOrani = indirimOrani;
+}
 }

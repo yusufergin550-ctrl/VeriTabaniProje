@@ -4,6 +4,7 @@ import com.otel.otel_rezervasyon.dto.RezervasyonIstek;
 import com.otel.otel_rezervasyon.entity.Rezervasyon;
 import com.otel.otel_rezervasyon.service.RezervasyonService;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
 
 import java.util.List;
 
@@ -28,7 +29,7 @@ public class RezervasyonController {
     }
 
     @PostMapping
-    public Rezervasyon olustur(@RequestBody RezervasyonIstek istek) {
+    public Rezervasyon olustur(@Valid @RequestBody RezervasyonIstek istek) {
         return service.olustur(istek);
     }
 

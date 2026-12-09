@@ -37,6 +37,11 @@ public class RezervasyonService {
     }
 
     public Rezervasyon olustur(RezervasyonIstek istek) {
+if (istek.getGirisTarihi() == null ||
+    istek.getCikisTarihi() == null ||
+    !istek.getCikisTarihi().isAfter(istek.getGirisTarihi())) {
+    throw new IllegalArgumentException("Cikis tarihi giris tarihinden sonra olmalidir");
+}
         Misafir misafir = misafirRepository.findById(istek.getMisafirId())
                 .orElseThrow(() -> new IllegalArgumentException("Misafir bulunamadi"));
         Oda oda = odaRepository.findById(istek.getOdaId())

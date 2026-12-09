@@ -1,15 +1,25 @@
 package com.otel.otel_rezervasyon.dto;
 
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import java.time.LocalDate;
 
 public class RezervasyonIstek {
 
+    @NotNull(message = "Misafir ID bos olamaz")
     private Long misafirId;
-    private Long odaId;
-    private LocalDate girisTarihi;
-    private LocalDate cikisTarihi;
-    private int kisiSayisi;
 
+    @NotNull(message = "Oda ID bos olamaz")
+    private Long odaId;
+
+    @NotNull(message = "Giris tarihi bos olamaz")
+    private LocalDate girisTarihi;
+
+    @NotNull(message = "Cikis tarihi bos olamaz")
+    private LocalDate cikisTarihi;
+
+    @Positive(message = "Kisi sayisi sifirdan buyuk olmalidir")
+    private int kisiSayisi;
     public Long getMisafirId() {
         return misafirId;
     }

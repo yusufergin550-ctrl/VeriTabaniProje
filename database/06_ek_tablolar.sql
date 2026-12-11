@@ -1,6 +1,6 @@
 USE otel_rezervasyon;
 
--- 1. Personel tablosu
+
 CREATE TABLE IF NOT EXISTS personel (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     ad VARCHAR(50) NOT NULL,
@@ -10,7 +10,7 @@ CREATE TABLE IF NOT EXISTS personel (
     CHECK (gorev IN ('RESEPSIYON', 'KAT_GOREVLISI', 'YONETICI'))
 );
 
--- 2. Ek hizmetler tablosu
+
 CREATE TABLE IF NOT EXISTS ek_hizmetler (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     hizmet_adi VARCHAR(100) NOT NULL UNIQUE,
@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS ek_hizmetler (
     CHECK (birim_fiyat >= 0)
 );
 
--- 3. Konaklama hizmetleri tablosu
+
 CREATE TABLE IF NOT EXISTS konaklama_hizmetleri (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     konaklama_id BIGINT NOT NULL,
@@ -30,7 +30,7 @@ CREATE TABLE IF NOT EXISTS konaklama_hizmetleri (
     CHECK (adet > 0)
 );
 
--- 4. Ödemeler tablosu
+
 CREATE TABLE IF NOT EXISTS odemeler (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     konaklama_id BIGINT NOT NULL,
@@ -42,7 +42,7 @@ CREATE TABLE IF NOT EXISTS odemeler (
     CHECK (odeme_turu IN ('NAKIT', 'KART'))
 );
 
--- 5. Kullanıcılar tablosu
+
 CREATE TABLE IF NOT EXISTS kullanicilar (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     kullanici_adi VARCHAR(50) NOT NULL UNIQUE,
@@ -60,7 +60,7 @@ CREATE TABLE IF NOT EXISTS kullanicilar (
     )
 );
 
--- 6. Temizlik kayıtları tablosu
+
 CREATE TABLE IF NOT EXISTS temizlik_kayitlari (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     oda_id BIGINT NOT NULL,
@@ -72,7 +72,7 @@ CREATE TABLE IF NOT EXISTS temizlik_kayitlari (
     CHECK (durum IN ('BEKLIYOR', 'TAMAMLANDI'))
 );
 
--- 7. İşlem geçmişi tablosu
+
 CREATE TABLE IF NOT EXISTS islem_log (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     tablo_adi VARCHAR(50) NOT NULL,

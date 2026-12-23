@@ -3,163 +3,299 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Otel Rezervasyon Paneli</title>
+  <title>Grand Karadeniz — Rezervasyon PMS</title>
   <style>
-    :root { font-family: system-ui, -apple-system, sans-serif; color-scheme: dark; }
-    body { margin: 0; background: #0f141a; color: #e6edf3; padding: 24px; }
-    .wrap { max-width: 980px; margin: 0 auto; display: grid; gap: 18px; }
-    .card { background: #161d26; border: 1px solid #283342; border-radius: 10px; padding: 16px; }
-    h1, h2 { margin: 0 0 12px; font-size: 18px; }
-    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    input, select, button {
-      background: #0d1218; color: #e6edf3; border: 1px solid #334155;
-      border-radius: 7px; padding: 9px 12px; font-size: 14px;
+    :root {
+      --bg: #0b0f17;
+      --panel: #121826;
+      --panel-2: #182133;
+      --line: #263248;
+      --text: #eef2f7;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-2: #1d4ed8;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
     }
-    button { background: #2563eb; border-color: #2563eb; cursor: pointer; font-weight: 600; }
-    button.secondary { background: #243040; border-color: #3b4d63; }
-    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
-    th, td { border-bottom: 1px solid #263241; padding: 8px; text-align: left; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 48%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    .app { max-width: 1140px; margin: 0 auto; padding: 24px; display: grid; gap: 18px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; align-items: center;
+      background: rgba(18, 24, 38, 0.9); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px;
+    }
+    .brand h1 { margin: 0; font-size: 20px; letter-spacing: -0.02em; }
+    .brand p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px;
+      border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: var(--panel-2); border: 1px solid var(--line);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); }
+    .dot.ok { background: var(--ok); }
+    .dot.err { background: var(--err); }
+
+    .auth-bar {
+      display: grid; grid-template-columns: 210px 1fr auto auto; gap: 10px;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px;
+    }
+    .login-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    input, button, select {
+      height: 40px; border-radius: 10px; border: 1px solid var(--line);
+      background: var(--bg); color: var(--text); padding: 0 12px; font-size: 14px;
+    }
+    input:focus { outline: none; border-color: var(--accent); }
+    button {
+      background: var(--accent); border-color: var(--accent); font-weight: 600;
+      cursor: pointer; transition: 0.15s ease;
+    }
+    button:hover { background: var(--accent-2); }
+    button.ghost { background: var(--panel-2); border-color: var(--line); }
+    button.ghost:hover { border-color: #475569; }
+
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .stat { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+    .stat .k { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat .v { font-size: 26px; font-weight: 700; margin-top: 6px; }
+
+    .tabs { display: flex; gap: 8px; }
+    .tab { background: var(--panel); border: 1px solid var(--line); color: var(--muted); }
+    .tab.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: grid; gap: 14px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .toolbar .grow { flex: 1; min-width: 170px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--line); }
+    th { background: var(--panel-2); color: var(--muted); font-weight: 600; }
+    tr:last-child td { border-bottom: none; }
+    .empty { text-align: center; color: var(--muted); padding: 26px; }
+
     pre {
-      background: #0b0f14; border: 1px solid #232e3d; border-radius: 8px;
-      padding: 12px; overflow: auto; font-size: 12px; margin: 10px 0 0;
+      margin: 0; background: var(--bg); border: 1px solid var(--line);
+      border-radius: 12px; padding: 14px; font-size: 12px; overflow: auto; max-height: 260px;
     }
-    .status { font-size: 13px; color: #93c5fd; }
+    @media (max-width: 820px) {
+      .auth-bar, .stats { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="card">
-      <h1>Otel Rezervasyon Sistemi — Frontend</h1>
-      <div class="row">
-        <input id="baseUrl" value="http://localhost:8080" style="width:220px" placeholder="API Base URL" />
-        <input id="jwtToken" style="flex:1;min-width:260px" placeholder="Bearer JWT Token yapıştır" />
-        <button id="saveToken" class="secondary">Token Kaydet</button>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>Grand Karadeniz — Rezervasyon Paneli</h1>
+        <p>Spring Boot JWT API istemcisi • Misafir &amp; Rezervasyon yönetimi</p>
       </div>
-      <div class="row" style="margin-top:10px">
-        <input id="loginUser" placeholder="Kullanıcı adı (varsa /api/auth/login)" />
-        <input id="loginPass" type="password" placeholder="Şifre" />
-        <button id="loginBtn" class="secondary">Giriş Yap</button>
-        <span id="authInfo" class="status">Token yok</span>
+      <div class="pill">
+        <span id="statusDot" class="dot"></span>
+        <span id="statusText">Token bekleniyor</span>
       </div>
-    </div>
+    </header>
 
-    <div class="card">
-      <h2>Misafirler</h2>
-      <div class="row">
-        <input id="mAdSoyad" placeholder="Ad Soyad" />
+    <section class="panel">
+      <div class="auth-bar">
+        <input id="baseUrl" value="http://localhost:8080" placeholder="API URL" />
+        <input id="jwtToken" placeholder="Bearer JWT Token yapıştır" />
+        <button type="button" class="ghost" onclick="saveToken()">Kaydet</button>
+        <button type="button" class="ghost" onclick="loadDemo()">Örnek Veri</button>
+      </div>
+      <div class="login-row">
+        <input id="loginUser" placeholder="Kullanıcı adı" />
+        <input id="loginPass" type="password" placeholder="Şifre" />
+        <button type="button" onclick="login()">Giriş Yap</button>
+      </div>
+    </section>
+
+    <section class="stats">
+      <div class="stat"><div class="k">Misafir Sayısı</div><div class="v" id="cntMisafir">0</div></div>
+      <div class="stat"><div class="k">Rezervasyon Sayısı</div><div class="v" id="cntRez">0</div></div>
+      <div class="stat"><div class="k">Son Durum</div><div class="v" id="lastHttp" style="font-size:20px;line-height:32px">—</div></div>
+    </section>
+
+    <nav class="tabs">
+      <button type="button" class="tab active" data-tab="misafir" onclick="switchTab('misafir')">Misafirler</button>
+      <button type="button" class="tab" data-tab="rez" onclick="switchTab('rez')">Rezervasyonlar</button>
+      <button type="button" class="tab" data-tab="log" onclick="switchTab('log')">API Log</button>
+    </nav>
+
+    <section id="tab-misafir" class="panel">
+      <div class="toolbar">
+        <input id="mAd" class="grow" placeholder="Ad Soyad" />
         <input id="mTc" placeholder="TC / Pasaport" />
         <input id="mTel" placeholder="Telefon" />
-        <input id="mEmail" placeholder="E-posta" />
-        <button id="addMisafir">Misafir Ekle</button>
-        <button id="loadMisafir" class="secondary">Listele</button>
+        <input id="mMail" placeholder="E-posta" />
+        <button type="button" onclick="createMisafir()">Ekle</button>
+        <button type="button" class="ghost" onclick="fetchMisafir()">Yenile</button>
       </div>
-      <table id="misafirTable"><thead></thead><tbody></tbody></table>
-    </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Ad Soyad</th><th>TC / Pasaport</th><th>Telefon</th><th>E-posta</th></tr></thead>
+          <tbody id="misafirBody"><tr><td colspan="5" class="empty">Henüz kayıt yok. Yenile veya Örnek Veri kullan.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
 
-    <div class="card">
-      <h2>Rezervasyonlar</h2>
-      <div class="row">
-        <input id="rMisafirId" type="number" placeholder="Misafir ID" style="width:120px" />
-        <input id="rOdaId" type="number" placeholder="Oda ID" style="width:110px" />
+    <section id="tab-rez" class="panel" style="display:none">
+      <div class="toolbar">
+        <input id="rMisafir" type="number" placeholder="Misafir ID" style="width:130px" />
+        <input id="rOda" type="number" placeholder="Oda ID" style="width:120px" />
         <input id="rGiris" type="date" />
         <input id="rCikis" type="date" />
-        <button id="addRez">Rezervasyon Oluştur</button>
-        <button id="loadRez" class="secondary">Listele</button>
+        <button type="button" onclick="createRez()">Oluştur</button>
+        <button type="button" class="ghost" onclick="fetchRez()">Yenile</button>
       </div>
-      <table id="rezTable"><thead></thead><tbody></tbody></table>
-    </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Misafir</th><th>Oda</th><th>Giriş</th><th>Çıkış</th><th>Durum</th></tr></thead>
+          <tbody id="rezBody"><tr><td colspan="6" class="empty">Henüz rezervasyon yok.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
 
-    <div class="card">
-      <h2>Son API Yanıtı</h2>
-      <pre id="output">Hazır.</pre>
-    </div>
+    <section id="tab-log" class="panel" style="display:none">
+      <pre id="apiLog">Hazır.</pre>
+    </section>
   </div>
 
   <script>
     const $ = (id) => document.getElementById(id);
-    const STORAGE_KEY = "otel_jwt_token";
+    const KEY = "otel_jwt_v2";
+    let misafirList = [];
+    let rezList = [];
 
-    $("jwtToken").value = localStorage.getItem(STORAGE_KEY) || "";
-    updateAuthInfo();
+    $("jwtToken").value = localStorage.getItem(KEY) || "";
+    refreshStatus();
 
-    function updateAuthInfo() {
-      const t = $("jwtToken").value.trim();
-      $("authInfo").textContent = t ? "JWT hazır (Authorization header gönderilecek)" : "Token yok";
+    function refreshStatus(ok = null, label = null) {
+      const dot = $("statusDot");
+      dot.className = "dot" + (ok === true ? " ok" : ok === false ? " err" : "");
+      if (label) { $("statusText").textContent = label; return; }
+      $("statusText").textContent = $("jwtToken").value.trim() ? "JWT hazır" : "Token bekleniyor";
     }
 
-    async function api(path, method = "GET", body = null) {
+    function saveToken() {
+      localStorage.setItem(KEY, $("jwtToken").value.trim());
+      refreshStatus();
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
+      ["misafir", "rez", "log"].forEach(k => {
+        $("tab-" + k).style.display = k === name ? "grid" : "none";
+      });
+    }
+
+    function setLog(status, payload) {
+      $("lastHttp").textContent = status;
+      $("apiLog").textContent = typeof payload === "string" ? payload : JSON.stringify(payload, null, 2);
+    }
+
+    async function req(path, method = "GET", body = null) {
       const base = $("baseUrl").value.replace(/\/+$/, "");
       const headers = { "Content-Type": "application/json" };
-      const token = $("jwtToken").value.trim();
-      if (token) headers["Authorization"] = `Bearer ${token}`;
-
-      const res = await fetch(`${base}${path}`, {
-        method,
-        headers,
-        body: body ? JSON.stringify(body) : null
-      });
-      const text = await res.text();
-      let data = text;
-      try { data = JSON.parse(text); } catch (_) {}
-      $("output").textContent = `HTTP ${res.status}\n` + (typeof data === "string" ? data : JSON.stringify(data, null, 2));
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      return data;
-    }
-
-    function renderTable(tableId, rows) {
-      const tbl = $(tableId);
-      const thead = tbl.querySelector("thead");
-      const tbody = tbl.querySelector("tbody");
-      const list = Array.isArray(rows) ? rows : (rows?.content || []);
-      if (!list.length) { thead.innerHTML = ""; tbody.innerHTML = "<tr><td>Kayıt yok</td></tr>"; return; }
-      const cols = Object.keys(list[0]).slice(0, 6);
-      thead.innerHTML = "<tr>" + cols.map(c => `<th>${c}</th>`).join("") + "</tr>";
-      tbody.innerHTML = list.map(r =>
-        "<tr>" + cols.map(c => `<td>${r[c] ?? ""}</td>`).join("") + "</tr>"
-      ).join("");
-    }
-
-    $("saveToken").onclick = () => {
-      localStorage.setItem(STORAGE_KEY, $("jwtToken").value.trim());
-      updateAuthInfo();
-    };
-
-    $("loginBtn").onclick = async () => {
+      const tok = $("jwtToken").value.trim();
+      if (tok) headers["Authorization"] = "Bearer " + tok;
       try {
-        const res = await api("/api/auth/login", "POST", {
-          kullaniciAdi: $("loginUser").value.trim(),
-          sifre: $("loginPass").value
-        });
-        const tok = res?.token || res?.accessToken || "";
-        if (tok) {
-          $("jwtToken").value = tok;
-          localStorage.setItem(STORAGE_KEY, tok);
-          updateAuthInfo();
-        }
-      } catch (_) {}
-    };
+        const res = await fetch(base + path, { method, headers, body: body ? JSON.stringify(body) : null });
+        const text = await res.text();
+        let data = text;
+        try { data = JSON.parse(text); } catch (_) {}
+        setLog("HTTP " + res.status, data);
+        refreshStatus(res.ok, res.ok ? "Bağlı (200)" : "HTTP " + res.status);
+        if (!res.ok) return null;
+        return data;
+      } catch (err) {
+        setLog("HATA", err.message);
+        refreshStatus(false, "API kapalı");
+        return null;
+      }
+    }
 
-    $("loadMisafir").onclick = async () => renderTable("misafirTable", await api("/api/misafirler"));
-    $("addMisafir").onclick = async () => {
-      await api("/api/misafirler", "POST", {
-        adSoyad: $("mAdSoyad").value.trim(),
+    function renderStats() {
+      $("cntMisafir").textContent = misafirList.length;
+      $("cntRez").textContent = rezList.length;
+    }
+
+    function renderMisafir() {
+      renderStats();
+      $("misafirBody").innerHTML = misafirList.length
+        ? misafirList.map(m => `<tr><td>${m.id ?? ""}</td><td>${m.adSoyad ?? ""}</td><td>${m.tcKimlikNo ?? ""}</td><td>${m.telefon ?? ""}</td><td>${m.eposta ?? ""}</td></tr>`).join("")
+        : `<tr><td colspan="5" class="empty">Kayıt bulunamadı.</td></tr>`;
+    }
+
+    function renderRez() {
+      renderStats();
+      $("rezBody").innerHTML = rezList.length
+        ? rezList.map(r => `<tr><td>${r.id ?? ""}</td><td>${r.misafirId ?? r.misafir?.id ?? ""}</td><td>${r.odaId ?? r.oda?.id ?? ""}</td><td>${r.girisTarihi ?? ""}</td><td>${r.cikisTarihi ?? ""}</td><td>${r.durum ?? "AKTIF"}</td></tr>`).join("")
+        : `<tr><td colspan="6" class="empty">Kayıt bulunamadı.</td></tr>`;
+    }
+
+    async function login() {
+      const data = await req("/api/auth/login", "POST", {
+        kullaniciAdi: $("loginUser").value.trim(),
+        sifre: $("loginPass").value
+      });
+      const tok = data?.token || data?.accessToken;
+      if (tok) {
+        $("jwtToken").value = tok;
+        saveToken();
+      }
+    }
+
+    async function fetchMisafir() {
+      const data = await req("/api/misafirler");
+      if (data) { misafirList = Array.isArray(data) ? data : (data.content || []); renderMisafir(); }
+    }
+
+    async function createMisafir() {
+      const item = {
+        adSoyad: $("mAd").value.trim(),
         tcKimlikNo: $("mTc").value.trim(),
         telefon: $("mTel").value.trim(),
-        eposta: $("mEmail").value.trim()
-      });
-      renderTable("misafirTable", await api("/api/misafirler"));
-    };
+        eposta: $("mMail").value.trim()
+      };
+      const created = await req("/api/misafirler", "POST", item);
+      if (created) await fetchMisafir();
+    }
 
-    $("loadRez").onclick = async () => renderTable("rezTable", await api("/api/rezervasyonlar"));
-    $("addRez").onclick = async () => {
-      await api("/api/rezervasyonlar", "POST", {
-        misafirId: Number($("rMisafirId").value),
-        odaId: Number($("rOdaId").value),
+    async function fetchRez() {
+      const data = await req("/api/rezervasyonlar");
+      if (data) { rezList = Array.isArray(data) ? data : (data.content || []); renderRez(); }
+    }
+
+    async function createRez() {
+      const item = {
+        misafirId: Number($("rMisafir").value),
+        odaId: Number($("rOda").value),
         girisTarihi: $("rGiris").value,
         cikisTarihi: $("rCikis").value
-      });
-      renderTable("rezTable", await api("/api/rezervasyonlar"));
-    };
+      };
+      const created = await req("/api/rezervasyonlar", "POST", item);
+      if (created) await fetchRez();
+    }
+
+    function loadDemo() {
+      misafirList = [
+        { id: 1, adSoyad: "Ahmet Yılmaz", tcKimlikNo: "12345678901", telefon: "0532 000 11 22", eposta: "ahmet@mail.com" },
+        { id: 2, adSoyad: "Elif Kaya", tcKimlikNo: "12345678902", telefon: "0533 000 33 44", eposta: "elif@mail.com" }
+      ];
+      rezList = [
+        { id: 101, misafirId: 1, odaId: 12, girisTarihi: "2026-12-24", cikisTarihi: "2026-12-27", durum: "ONAYLI" }
+      ];
+      renderMisafir();
+      renderRez();
+      refreshStatus(null, "Örnek mod");
+      setLog("DEMO", { misafirler: misafirList, rezervasyonlar: rezList });
+    }
   </script>
 </body>
 </html>

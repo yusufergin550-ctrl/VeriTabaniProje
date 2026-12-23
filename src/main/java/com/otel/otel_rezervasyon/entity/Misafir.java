@@ -20,9 +20,10 @@ public class Misafir {
     @Column(name = "tc_pasaport_no", nullable = false, unique = true, length = 20)
     private String tcPasaportNo;
 
+    @Column(length = 20)
     private String telefon;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false, unique = true, length = 100)
     private String email;
 
     @Column(name = "dogum_tarihi")

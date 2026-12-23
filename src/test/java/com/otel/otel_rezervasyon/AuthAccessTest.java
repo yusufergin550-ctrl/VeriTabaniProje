@@ -21,6 +21,7 @@ import java.util.Optional;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+import com.otel.otel_rezervasyon.service.KayitService;
 
 @WebMvcTest(controllers = AuthController.class)
 @Import({
@@ -41,6 +42,9 @@ class AuthAccessTest {
 
     @MockitoBean
     private KullaniciRepository kullaniciRepository;
+
+    @MockitoBean
+    private KayitService kayitService;
 
     private void kullaniciHazirla(String rol) {
 

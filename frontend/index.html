@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Otel Rezervasyon Paneli</title>
+  <style>
+    :root { font-family: system-ui, -apple-system, sans-serif; color-scheme: dark; }
+    body { margin: 0; background: #0f141a; color: #e6edf3; padding: 24px; }
+    .wrap { max-width: 980px; margin: 0 auto; display: grid; gap: 18px; }
+    .card { background: #161d26; border: 1px solid #283342; border-radius: 10px; padding: 16px; }
+    h1, h2 { margin: 0 0 12px; font-size: 18px; }
+    .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    input, select, button {
+      background: #0d1218; color: #e6edf3; border: 1px solid #334155;
+      border-radius: 7px; padding: 9px 12px; font-size: 14px;
+    }
+    button { background: #2563eb; border-color: #2563eb; cursor: pointer; font-weight: 600; }
+    button.secondary { background: #243040; border-color: #3b4d63; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+    th, td { border-bottom: 1px solid #263241; padding: 8px; text-align: left; }
+    pre {
+      background: #0b0f14; border: 1px solid #232e3d; border-radius: 8px;
+      padding: 12px; overflow: auto; font-size: 12px; margin: 10px 0 0;
+    }
+    .status { font-size: 13px; color: #93c5fd; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Otel Rezervasyon Sistemi — Frontend</h1>
+      <div class="row">
+        <input id="baseUrl" value="http://localhost:8080" style="width:220px" placeholder="API Base URL" />
+        <input id="jwtToken" style="flex:1;min-width:260px" placeholder="Bearer JWT Token yapıştır" />
+        <button id="saveToken" class="secondary">Token Kaydet</button>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <input id="loginUser" placeholder="Kullanıcı adı (varsa /api/auth/login)" />
+        <input id="loginPass" type="password" placeholder="Şifre" />
+        <button id="loginBtn" class="secondary">Giriş Yap</button>
+        <span id="authInfo" class="status">Token yok</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Misafirler</h2>
+      <div class="row">
+        <input id="mAdSoyad" placeholder="Ad Soyad" />
+        <input id="mTc" placeholder="TC / Pasaport" />
+        <input id="mTel" placeholder="Telefon" />
+        <input id="mEmail" placeholder="E-posta" />
+        <button id="addMisafir">Misafir Ekle</button>
+        <button id="loadMisafir" class="secondary">Listele</button>
+      </div>
+      <table id="misafirTable"><thead></thead><tbody></tbody></table>
+    </div>
+
+    <div class="card">
+      <h2>Rezervasyonlar</h2>
+      <div class="row">
+        <input id="rMisafirId" type="number" placeholder="Misafir ID" style="width:120px" />
+        <input id="rOdaId" type="number" placeholder="Oda ID" style="width:110px" />
+        <input id="rGiris" type="date" />
+        <input id="rCikis" type="date" />
+        <button id="addRez">Rezervasyon Oluştur</button>
+        <button id="loadRez" class="secondary">Listele</button>
+      </div>
+      <table id="rezTable"><thead></thead><tbody></tbody></table>
+    </div>
+
+    <div class="card">
+      <h2>Son API Yanıtı</h2>
+      <pre id="output">Hazır.</pre>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const STORAGE_KEY = "otel_jwt_token";
+
+    $("jwtToken").value = localStorage.getItem(STORAGE_KEY) || "";
+    updateAuthInfo();
+
+    function updateAuthInfo() {
+      const t = $("jwtToken").value.trim();
+      $("authInfo").textContent = t ? "JWT hazır (Authorization header gönderilecek)" : "Token yok";
+    }
+
+    async function api(path, method = "GET", body = null) {
+      const base = $("baseUrl").value.replace(/\/+$/, "");
+      const headers = { "Content-Type": "application/json" };
+      const token = $("jwtToken").value.trim();
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+
+      const res = await fetch(`${base}${path}`, {
+        method,
+        headers,
+        body: body ? JSON.stringify(body) : null
+      });
+      const text = await res.text();
+      let data = text;
+      try { data = JSON.parse(text); } catch (_) {}
+      $("output").textContent = `HTTP ${res.status}\n` + (typeof data === "string" ? data : JSON.stringify(data, null, 2));
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return data;
+    }
+
+    function renderTable(tableId, rows) {
+      const tbl = $(tableId);
+      const thead = tbl.querySelector("thead");
+      const tbody = tbl.querySelector("tbody");
+      const list = Array.isArray(rows) ? rows : (rows?.content || []);
+      if (!list.length) { thead.innerHTML = ""; tbody.innerHTML = "<tr><td>Kayıt yok</td></tr>"; return; }
+      const cols = Object.keys(list[0]).slice(0, 6);
+      thead.innerHTML = "<tr>" + cols.map(c => `<th>${c}</th>`).join("") + "</tr>";
+      tbody.innerHTML = list.map(r =>
+        "<tr>" + cols.map(c => `<td>${r[c] ?? ""}</td>`).join("") + "</tr>"
+      ).join("");
+    }
+
+    $("saveToken").onclick = () => {
+      localStorage.setItem(STORAGE_KEY, $("jwtToken").value.trim());
+      updateAuthInfo();
+    };
+
+    $("loginBtn").onclick = async () => {
+      try {
+        const res = await api("/api/auth/login", "POST", {
+          kullaniciAdi: $("loginUser").value.trim(),
+          sifre: $("loginPass").value
+        });
+        const tok = res?.token || res?.accessToken || "";
+        if (tok) {
+          $("jwtToken").value = tok;
+          localStorage.setItem(STORAGE_KEY, tok);
+          updateAuthInfo();
+        }
+      } catch (_) {}
+    };
+
+    $("loadMisafir").onclick = async () => renderTable("misafirTable", await api("/api/misafirler"));
+    $("addMisafir").onclick = async () => {
+      await api("/api/misafirler", "POST", {
+        adSoyad: $("mAdSoyad").value.trim(),
+        tcKimlikNo: $("mTc").value.trim(),
+        telefon: $("mTel").value.trim(),
+        eposta: $("mEmail").value.trim()
+      });
+      renderTable("misafirTable", await api("/api/misafirler"));
+    };
+
+    $("loadRez").onclick = async () => renderTable("rezTable", await api("/api/rezervasyonlar"));
+    $("addRez").onclick = async () => {
+      await api("/api/rezervasyonlar", "POST", {
+        misafirId: Number($("rMisafirId").value),
+        odaId: Number($("rOdaId").value),
+        girisTarihi: $("rGiris").value,
+        cikisTarihi: $("rCikis").value
+      });
+      renderTable("rezTable", await api("/api/rezervasyonlar"));
+    };
+  </script>
+</body>
+</html>

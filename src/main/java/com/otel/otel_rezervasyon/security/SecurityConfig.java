@@ -7,6 +7,7 @@ import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.http.HttpMethod;
 
 import java.util.List;
 
@@ -27,6 +28,7 @@ public class SecurityConfig {
             )
 
             .authorizeHttpRequests(auth -> auth
+           .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                 .requestMatchers("/api/misafirler/**")
                     .hasAnyRole("RESEPSIYON", "YONETICI")
 

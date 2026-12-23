@@ -1,0 +1,78 @@
+{
+  "info": {
+    "name": "Otel Rezervasyon API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "token", "value": "BURAYA_JWT_TOKEN_YAZ" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Misafirler",
+      "item": [
+        {
+          "name": "Tüm Misafirleri Listele",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/misafirler"
+          }
+        },
+        {
+          "name": "Misafir Ekle",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/misafirler",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ad\": \"Ali\",\n  \"soyad\": \"Veli\",\n  \"tcPasaportNo\": \"12345678901\",\n  \"telefon\": \"05551112233\",\n  \"email\": \"ali.veli@example.com\",\n  \"dogumTarihi\": \"1998-05-15\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rezervasyonlar",
+      "item": [
+        {
+          "name": "Tüm Rezervasyonları Listele",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/rezervasyonlar"
+          }
+        },
+        {
+          "name": "Misafirin Rezervasyonları",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/rezervasyonlar/misafir/1"
+          }
+        },
+        {
+          "name": "Rezervasyon Oluştur",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/rezervasyonlar",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"misafirId\": 1,\n  \"odaId\": 1,\n  \"girisTarihi\": \"2027-01-10\",\n  \"cikisTarihi\": \"2027-01-15\",\n  \"kisiSayisi\": 2\n}"
+            }
+          }
+        },
+        {
+          "name": "Rezervasyon İptal Et",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/rezervasyonlar/1/iptal"
+          }
+        }
+      ]
+    }
+  ]
+}

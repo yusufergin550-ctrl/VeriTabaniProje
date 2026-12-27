@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Grand Karadeniz — Otel Rezervasyon ve Konaklama Sistemi</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- AUTH EKRANI -->
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-mark">GK</div>
+        <div>
+          <h1>Grand Karadeniz</h1>
+          <p>Otel Rezervasyon ve Konaklama Yönetim Sistemi</p>
+        </div>
+      </div>
+
+      <div class="auth-api-row">
+        <label for="apiBase">API Adresi</label>
+        <input id="apiBase" type="text" value="http://localhost:8080" />
+      </div>
+
+      <div class="seg-tabs">
+        <button type="button" class="seg-btn active" data-auth-tab="login" onclick="switchAuthTab('login')">Giriş Yap</button>
+        <button type="button" class="seg-btn" data-auth-tab="register" onclick="switchAuthTab('register')">Misafir Kayıt</button>
+      </div>
+
+      <form id="loginForm" class="auth-form" onsubmit="handleLogin(event)">
+        <div class="field">
+          <label for="loginUser">Kullanıcı Adı</label>
+          <input id="loginUser" required placeholder="Örn: yonetici" />
+        </div>
+        <div class="field">
+          <label for="loginPass">Şifre</label>
+          <input id="loginPass" type="password" required placeholder="••••••••" />
+        </div>
+        <button type="submit" class="btn primary full">Giriş Yap</button>
+
+        <div class="demo-box">
+          <span>Hızlı Test Hesapları:</span>
+          <div class="demo-btns">
+            <button type="button" class="btn ghost sm" onclick="fillDemo('yonetici','Yonetici123')">Yönetici</button>
+            <button type="button" class="btn ghost sm" onclick="fillDemo('resepsiyon','Resepsiyon123')">Resepsiyon</button>
+            <button type="button" class="btn ghost sm" onclick="fillDemo('misafir1','Misafir123')">Misafir</button>
+          </div>
+        </div>
+      </form>
+
+      <form id="registerForm" class="auth-form hidden" onsubmit="handleRegister(event)">
+        <div class="grid-2">
+          <div class="field">
+            <label for="regUser">Kullanıcı Adı</label>
+            <input id="regUser" required maxlength="50" />
+          </div>
+          <div class="field">
+            <label for="regPass">Şifre (min 8)</label>
+            <input id="regPass" type="password" required minlength="8" maxlength="72" />
+          </div>
+          <div class="field">
+            <label for="regAd">Ad</label>
+            <input id="regAd" required maxlength="50" />
+          </div>
+          <div class="field">
+            <label for="regSoyad">Soyad</label>
+            <input id="regSoyad" required maxlength="50" />
+          </div>
+          <div class="field">
+            <label for="regTc">TC / Pasaport No</label>
+            <input id="regTc" required maxlength="20" />
+          </div>
+          <div class="field">
+            <label for="regTel">Telefon</label>
+            <input id="regTel" maxlength="20" />
+          </div>
+          <div class="field">
+            <label for="regEmail">E-posta</label>
+            <input id="regEmail" type="email" required maxlength="100" />
+          </div>
+          <div class="field">
+            <label for="regDogum">Doğum Tarihi</label>
+            <input id="regDogum" type="date" />
+          </div>
+        </div>
+        <button type="submit" class="btn primary full">Kayıt Ol</button>
+      </form>
+
+      <div id="authMsg" class="alert hidden"></div>
+    </div>
+  </div>
+
+  <!-- ANA UYGULAMA -->
+  <div id="appShell" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="side-brand">
+        <div class="brand-mark">GK</div>
+        <div>
+          <strong>Grand Karadeniz</strong>
+          <small>Otel PMS Paneli</small>
+        </div>
+      </div>
+
+      <nav id="sideNav" class="side-nav"></nav>
+
+      <div class="side-footer">
+        <div class="user-card">
+          <div class="user-avatar" id="userAvatar">Y</div>
+          <div class="user-meta">
+            <strong id="userName">-</strong>
+            <span id="userRole" class="role-badge">-</span>
+          </div>
+        </div>
+        <button type="button" class="btn ghost full sm" onclick="logout()">Çıkış Yap</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h2 id="pageTitle">Genel Bakış</h2>
+          <p id="pageSub" class="muted">Hoş geldiniz.</p>
+        </div>
+        <div class="topbar-actions">
+          <span class="api-pill"><span class="dot ok"></span><span id="apiPillText">API Hazır</span></span>
+        </div>
+      </header>
+
+      <section id="viewContent" class="view-content"></section>
+    </main>
+  </div>
+
+  <div id="toastWrap" class="toast-wrap"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

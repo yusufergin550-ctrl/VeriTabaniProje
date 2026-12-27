@@ -1,11 +1,12 @@
 {
   "info": {
     "name": "Otel Rezervasyon API",
+    "description": "Tüm REST API uç noktaları, Stored Procedure, View, JWT Auth ve Trigger/Rollback test senaryoları.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     { "key": "baseUrl", "value": "http://localhost:8080" },
-    { "key": "token", "value": "BURAYA_JWT_TOKEN_YAZ" }
+    { "key": "token", "value": "" }
   ],
   "auth": {
     "type": "bearer",
@@ -13,14 +14,221 @@
   },
   "item": [
     {
-      "name": "Misafirler",
+      "name": "1. Auth (JWT)",
+      "item": [
+        {
+          "name": "Giriş Yap - Yönetici (token kaydeder)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.token) { pm.collectionVariables.set('token', data.token); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kullaniciAdi\": \"yonetici\",\n  \"sifre\": \"Yonetici123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Giriş Yap - Resepsiyon (token kaydeder)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.token) { pm.collectionVariables.set('token', data.token); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kullaniciAdi\": \"resepsiyon\",\n  \"sifre\": \"Resepsiyon123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Giriş Yap - Misafir (token kaydeder)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (data.token) { pm.collectionVariables.set('token', data.token); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kullaniciAdi\": \"misafir1\",\n  \"sifre\": \"Misafir123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Misafir Kayıt Ol",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"kullaniciAdi\": \"yeni_misafir\",\n  \"sifre\": \"GucluSifre123\",\n  \"ad\": \"Zeynep\",\n  \"soyad\": \"Demir\",\n  \"tcPasaportNo\": \"99988877766\",\n  \"telefon\": \"05551234567\",\n  \"email\": \"zeynep.demir@example.com\",\n  \"dogumTarihi\": \"1999-04-20\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Odalar ve Oda Tipleri",
+      "item": [
+        {
+          "name": "Boş Odaları Getir (SP: sp_bos_odalar)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/odalar/bos?giris=2027-02-01&cikis=2027-02-05&odaTipiId=1"
+          }
+        },
+        {
+          "name": "Tüm Odaları Listele",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/odalar" }
+        },
+        {
+          "name": "Oda Ekle (Yönetici)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/odalar",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"odaNumarasi\": \"501\",\n  \"kat\": 5,\n  \"durum\": \"BOS\",\n  \"odaTipiId\": 3\n}"
+            }
+          }
+        },
+        {
+          "name": "Oda Güncelle (Yönetici)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/odalar/21",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"odaNumarasi\": \"501\",\n  \"kat\": 5,\n  \"durum\": \"BAKIMDA\",\n  \"odaTipiId\": 3\n}"
+            }
+          }
+        },
+        {
+          "name": "Oda Sil (Yönetici)",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/api/odalar/21" }
+        },
+        {
+          "name": "Oda Tiplerini Listele",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/oda-tipleri" }
+        },
+        {
+          "name": "Oda Tipi Ekle (Yönetici)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/oda-tipleri",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ad\": \"Aile\",\n  \"aciklama\": \"Genis aile odasi\",\n  \"kapasite\": 5,\n  \"temelFiyat\": 3200.00\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Sezon Fiyatları, Ek Hizmetler ve Personel",
+      "item": [
+        {
+          "name": "Sezon Fiyatlarını Listele",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/sezon-fiyatlari" }
+        },
+        {
+          "name": "Sezon Fiyatı Ekle (Yönetici)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/sezon-fiyatlari",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"odaTipiId\": 1,\n  \"baslangicTarihi\": \"2028-01-01\",\n  \"bitisTarihi\": \"2028-03-31\",\n  \"gecelikFiyat\": 1800.00\n}"
+            }
+          }
+        },
+        {
+          "name": "Ek Hizmetleri Listele",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/ek-hizmetler" }
+        },
+        {
+          "name": "Ek Hizmet Ekle (Yönetici)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/ek-hizmetler",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hizmetAdi\": \"Havaalani Transfer\",\n  \"birimFiyat\": 1200.00\n}"
+            }
+          }
+        },
+        {
+          "name": "Personel Listele (Yönetici)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/personel" }
+        },
+        {
+          "name": "Personel Ekle (Yönetici)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/personel",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ad\": \"Deniz\",\n  \"soyad\": \"Kaya\",\n  \"gorev\": \"RESEPSIYON\",\n  \"iseGirisTarihi\": \"2026-12-01\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Misafirler",
       "item": [
         {
           "name": "Tüm Misafirleri Listele",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/misafirler"
-          }
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/misafirler" }
+        },
+        {
+          "name": "Misafir Getir",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/misafirler/1" }
         },
         {
           "name": "Misafir Ekle",
@@ -33,28 +241,46 @@
               "raw": "{\n  \"ad\": \"Ali\",\n  \"soyad\": \"Veli\",\n  \"tcPasaportNo\": \"12345678901\",\n  \"telefon\": \"05551112233\",\n  \"email\": \"ali.veli@example.com\",\n  \"dogumTarihi\": \"1998-05-15\"\n}"
             }
           }
+        },
+        {
+          "name": "Misafir Güncelle",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/misafirler/1",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"ad\": \"Ahmet\",\n  \"soyad\": \"Yilmaz\",\n  \"tcPasaportNo\": \"TEST000000000001\",\n  \"telefon\": \"05009998877\",\n  \"email\": \"ahmet.yilmaz@example.com\",\n  \"dogumTarihi\": \"1995-04-12\"\n}"
+            }
+          }
         }
       ]
     },
     {
-      "name": "Rezervasyonlar",
+      "name": "5. Rezervasyonlar ve Çakışma Testi",
       "item": [
         {
           "name": "Tüm Rezervasyonları Listele",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/rezervasyonlar" }
+        },
+        {
+          "name": "Misafir - Kendi Rezervasyonlarım",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/rezervasyonlar/benim" }
+        },
+        {
+          "name": "Misafir - Rezervasyon Oluştur",
           "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/rezervasyonlar"
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/rezervasyonlar/benim",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"odaId\": 1,\n  \"girisTarihi\": \"2027-03-10\",\n  \"cikisTarihi\": \"2027-03-14\",\n  \"kisiSayisi\": 2\n}"
+            }
           }
         },
         {
-          "name": "Misafirin Rezervasyonları",
-          "request": {
-            "method": "GET",
-            "url": "{{baseUrl}}/api/rezervasyonlar/misafir/1"
-          }
-        },
-        {
-          "name": "Rezervasyon Oluştur",
+          "name": "Rezervasyon Oluştur (Resepsiyon/Yönetici)",
           "request": {
             "method": "POST",
             "header": [{ "key": "Content-Type", "value": "application/json" }],
@@ -66,11 +292,133 @@
           }
         },
         {
-          "name": "Rezervasyon İptal Et",
+          "name": "Çakışan Rezervasyon Testi (409 beklenir - TRIGGER)",
           "request": {
-            "method": "PUT",
-            "url": "{{baseUrl}}/api/rezervasyonlar/1/iptal"
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/rezervasyonlar",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"misafirId\": 2,\n  \"odaId\": 1,\n  \"girisTarihi\": \"2027-01-12\",\n  \"cikisTarihi\": \"2027-01-16\",\n  \"kisiSayisi\": 2\n}"
+            }
           }
+        },
+        {
+          "name": "Rezervasyon Onayla",
+          "request": { "method": "PUT", "url": "{{baseUrl}}/api/rezervasyonlar/201/onayla" }
+        },
+        {
+          "name": "Rezervasyon İptal Et",
+          "request": { "method": "PUT", "url": "{{baseUrl}}/api/rezervasyonlar/201/iptal" }
+        }
+      ]
+    },
+    {
+      "name": "6. Konaklama, Check-in, Check-out (TRANSACTION) ve Ödemeler",
+      "item": [
+        {
+          "name": "Konaklamaları Listele",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/konaklamalar" }
+        },
+        {
+          "name": "Misafir - Geçmiş Konaklamalarım",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/konaklamalar/benim" }
+        },
+        {
+          "name": "Check-in Yap (TRIGGER: odayı DOLU yapar)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/konaklamalar/checkin",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rezervasyonId\": 201\n}"
+            }
+          }
+        },
+        {
+          "name": "Konaklamaya Ek Hizmet Ekle",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/konaklama-hizmetleri",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"konaklamaId\": 1,\n  \"ekHizmetId\": 1,\n  \"adet\": 2\n}"
+            }
+          }
+        },
+        {
+          "name": "Konaklama Toplam Hesapla (SP: sp_konaklama_toplam_hesapla)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/konaklamalar/1/toplam"
+          }
+        },
+        {
+          "name": "Check-out Başarısız ROLLBACK Testi (geçersiz ödeme türü)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/konaklamalar/1/checkout",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"odemeTuru\": \"GECERSIZ\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Check-out Yap (SP + TRANSACTION: odayı TEMIZLIKTE yapar)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/konaklamalar/1/checkout",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"odemeTuru\": \"KART\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Ödemeleri Listele",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/odemeler" }
+        },
+        {
+          "name": "Temizlik Kayıtlarını Listele",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/temizlik-kayitlari" }
+        },
+        {
+          "name": "Temizlik Kaydı Oluştur (TAMAMLANDI -> odayı BOS yapar)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/temizlik-kayitlari",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"odaId\": 1,\n  \"personelId\": 4,\n  \"durum\": \"TAMAMLANDI\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Raporlar (SP & VIEW) ve İşlem Logları",
+      "item": [
+        {
+          "name": "Bugün Giriş/Çıkış (VIEW: vw_bugun_giris_cikis)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/raporlar/bugun-giris-cikis" }
+        },
+        {
+          "name": "Oda Durum ve Son Temizlik (VIEW: vw_oda_durum)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/raporlar/oda-durum" }
+        },
+        {
+          "name": "Aylık Doluluk ve Gelir (SP: sp_aylik_doluluk_gelir_raporu)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/raporlar/aylik?yil=2026&ay=6" }
+        },
+        {
+          "name": "İşlem Logları (TRIGGER: islem_log)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/loglar" }
         }
       ]
     }

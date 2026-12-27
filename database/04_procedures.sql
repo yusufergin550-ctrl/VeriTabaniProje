@@ -41,8 +41,10 @@ BEGIN
     DECLARE v_cikis DATE;
     DECLARE v_tarih DATE;
     DECLARE v_taban_fiyat DECIMAL(10,2);
+    DECLARE v_indirim_orani DECIMAL(5,2) DEFAULT 0;
     DECLARE v_gecelik_fiyat DECIMAL(10,2);
     DECLARE v_gecelik_toplam DECIMAL(10,2) DEFAULT 0;
+    DECLARE v_indirim_tutari DECIMAL(10,2) DEFAULT 0;
     DECLARE v_hizmet_toplam DECIMAL(10,2) DEFAULT 0;
 
     IF NOT EXISTS (
@@ -53,8 +55,8 @@ BEGIN
     END IF;
 
     SELECT o.oda_tipi_id, r.giris_tarihi,
-           r.cikis_tarihi, t.temel_fiyat
-    INTO v_oda_tipi_id, v_giris, v_cikis, v_taban_fiyat
+           r.cikis_tarihi, t.temel_fiyat, COALESCE(r.indirim_orani, 0)
+    INTO v_oda_tipi_id, v_giris, v_cikis, v_taban_fiyat, v_indirim_orani
     FROM konaklamalar k
     JOIN rezervasyonlar r ON r.id = k.rezervasyon_id
     JOIN odalar o ON o.id = r.oda_id
@@ -70,7 +72,7 @@ BEGIN
                 FROM sezon_fiyatlari sf
                 WHERE sf.oda_tipi_id = v_oda_tipi_id
                   AND v_tarih >= sf.baslangic_tarihi
-                  AND v_tarih < sf.bitis_tarihi
+                  AND v_tarih <= sf.bitis_tarihi
                 ORDER BY sf.baslangic_tarihi DESC
                 LIMIT 1
             ),
@@ -83,6 +85,8 @@ BEGIN
         SET v_tarih = DATE_ADD(v_tarih, INTERVAL 1 DAY);
     END WHILE;
 
+    SET v_indirim_tutari = ROUND(v_gecelik_toplam * (v_indirim_orani / 100), 2);
+
     SELECT COALESCE(SUM(kh.adet * eh.birim_fiyat), 0)
     INTO v_hizmet_toplam
     FROM konaklama_hizmetleri kh
@@ -91,8 +95,10 @@ BEGIN
 
     SELECT
         v_gecelik_toplam AS oda_ucreti,
+        v_indirim_orani AS indirim_orani,
+        v_indirim_tutari AS indirim_tutari,
         v_hizmet_toplam AS ek_hizmet_toplami,
-        v_gecelik_toplam + v_hizmet_toplam AS genel_toplam;
+        (v_gecelik_toplam - v_indirim_tutari) + v_hizmet_toplam AS genel_toplam;
 END$$
 
 DROP PROCEDURE IF EXISTS sp_aylik_doluluk_gelir_raporu$$

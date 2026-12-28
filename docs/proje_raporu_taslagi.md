@@ -1,7 +1,7 @@
 # Otel Rezervasyon ve Konaklama Yönetim Sistemi — Proje Raporu
 
 **Ders:** Veritabanı Yönetim Sistemleri  
-**Grup Üyeleri:** Yusuf Ergin (455083), Mustafa Üçüncü (43188)  
+**Grup Üyeleri:** Yusuf Ergin (455083), Mustafa Üçüncü (451873)  
 **Teknolojiler:** MySQL 8, Java 21, Spring Boot 4.2.0, Spring Security (OAuth2 Resource Server / HS256 JWT), Spring Data JPA + JDBC, HTML/CSS/JS  
 **ER Diyagramı:** [`docs/er-diyagrami.pdf`](er-diyagrami.pdf)  
 **Postman Koleksiyonu:** [`rezervasyon.postman_collection.json`](../rezervasyon.postman_collection.json)
